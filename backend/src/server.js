@@ -124,12 +124,19 @@ app.use("/shipments", (req, res) => {
 });
 
 // Health check endpoint
+// 배포 확인용: Render 가 빌드마다 넣어 주는 RENDER_GIT_COMMIT 으로 지금 떠 있는 코드가 어느 커밋인지 보여 준다.
+// 커밋 해시는 공개 저장소 정보라 노출해도 되고, 비밀값·환경 이름은 넣지 않는다. 로컬에서는 null.
+const DEPLOY_COMMIT = (process.env.RENDER_GIT_COMMIT || "").slice(0, 7) || null;
+const STARTED_AT = new Date().toISOString();
+
 app.get("/health", (req, res) => {
   const dbStatus =
     mongoose.connection.readyState === 1 ? "connected" : "disconnected";
   res.status(200).json({
     status: "ok",
     database: dbStatus,
+    commit: DEPLOY_COMMIT,
+    startedAt: STARTED_AT,
   });
 });
 
