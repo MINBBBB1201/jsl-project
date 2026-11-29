@@ -2367,12 +2367,23 @@ function updateMultimodal(raw,W,H,mobile){
  // above the white air stage (still under the aircraft), which hides its reveal edge inside cloud instead of
  // a hard vertical seam, then fade out instead of vanishing when the stage completes.
  const cloudPart=between(progress,.775,.85),cloudGrow=1+.18*between(progress,.72,.85);
- cloudLeft.style.left=(seaAir.cloudLeft-W*.55*cloudPart)+'px';cloudRight.style.left=(seaAir.cloudRight+W*.55*cloudPart)+'px';
- cloudLeft.style.transform=`scale(${cloudGrow})`;cloudRight.style.transform=`scale(${cloudGrow},${-cloudGrow})`;
  cloud.style.zIndex=progress>=.74?'10':'';cloud.style.opacity=String(1-between(progress,.79,.83));
  // Taller banks during the crossing so no strip of sea shows above the cloud next to the reveal edge.
- const cloudTall=between(progress,.72,.78);cloudLeft.style.height=cloudRight.style.height=(110+40*cloudTall)+'%';
- cloudLeft.style.top=cloudRight.style.top=(-5-20*cloudTall)+'%';
+ const cloudTall=between(progress,.72,.78);
+ /* 구름은 transform 만 바꾼다. 예전에는 left·height·top 을 매 프레임 바꿔 2056×930 투명 이미지를 레이아웃부터 다시
+    그렸다(항공 구간 끊김의 한 원인, 구름을 숨기면 끊김 합계가 약 40% 줄었다). 상자는 CSS 기본값(가로 160%, 세로 110%,
+    위 -5%)에 left 0 으로 고정하고, 예전 상자(세로 110→150%, 위 -5→-25%)에서 object-fit:cover 가 그리던 크기·중심을
+    이동과 균일 확대로 맞춘다. 구름 이미지 가장자리가 투명이라 잘리는 범위 차이는 보이지 않는다. */
+ const cloudImgW=cloudLeft.naturalWidth||2056,cloudImgH=cloudLeft.naturalHeight||930,cloudBoxW=1.6*W;
+ const cloudFit=(boxH)=>Math.max(cloudBoxW/cloudImgW,boxH/cloudImgH);
+ const cloudBoxH=(1.1+.4*cloudTall)*H,cloudTop=(-.05-.2*cloudTall)*H;
+ const cloudFitK=cloudFit(cloudBoxH)/cloudFit(1.1*H),cloudK=cloudFitK*cloudGrow,cloudDy=cloudTop+cloudBoxH/2-.5*H;
+ // 높은 상자에서 cover 가 좌우로 잘라내던 만큼을 같은 크기로 잘라 둔다(안 자르면 두 구름 사이 틈이 메워져 모습이 달라진다).
+ const cloudClip=`inset(0px ${Math.max(0,cloudBoxW*(1-1/cloudFitK)/2).toFixed(1)}px)`;
+ cloudLeft.style.clipPath=cloudRight.style.clipPath=cloudClip;
+ cloudLeft.style.left=cloudRight.style.left='0px';
+ cloudLeft.style.transform=`translate(${seaAir.cloudLeft-W*.55*cloudPart}px,${cloudDy}px) scale(${cloudK})`;
+ cloudRight.style.transform=`translate(${seaAir.cloudRight+W*.55*cloudPart}px,${cloudDy}px) scale(${cloudK},${-cloudK})`;
  // Enters slightly yawed and settles nose-up on a climbing heading. The contrails share the aircraft's box and
  // rotation so they leave the engines exactly; they and the shadow sit under the dark ground as it rises.
  const planeTf=`rotate(${seaAir.planeRotate}deg)`;
