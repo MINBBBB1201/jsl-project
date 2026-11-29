@@ -1011,7 +1011,8 @@ function computeSeaAirFrame(progress,W,H,mobile){
  const w0=W*(mobile?1.55:1.30),cx0=-W*(mobile?1.55:1.32)+w0/2,cxCross=W*(mobile?.56:.73);
  // The camera then rises off the aircraft: it settles small on a climbing heading in the upper right of the
  // white stage, clear of the header and the dark ground, while its four contrails cross the deck below.
- const restW=mobile?W*.52:Math.min(W*.18,H*.28),rest=mobile?[W*.62,H*.30]:[W*.70,H*.25],heading=-13;
+ // 데스크톱 착지 크기는 2026-11-23 비행운 재구성 때 .18W 로 줄었던 것을 그 전 크기(.29W, 헤더와 하단 패널 사이)로 되돌린다.
+ const restW=mobile?W*.52:Math.min(W*.29,H*.44),rest=mobile?[W*.62,H*.30]:[W*.70,H*.29],heading=-13;
  const fly=easeOut(p,.745,.825),pull=between(p,.785,.90),cxFly=mix(cx0,cxCross,fly);
  // A slow climb along the heading while the copy is read, then it leaves up and to the right.
  const drift=W*.06*between(p,.885,.96)+W*.75*easeOut(p,.96,1);
