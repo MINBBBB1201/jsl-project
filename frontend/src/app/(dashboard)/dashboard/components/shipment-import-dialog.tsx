@@ -229,7 +229,7 @@ export function ShipmentImportDialog({ onImported }: { onImported: () => void })
                     {checked.errors.map((err, i) => (
                       <tr key={i} className="border-b last:border-0">
                         <td className="py-1.5 pr-3 tabular-nums">{err.row}</td>
-                        <td className="py-1.5 pr-3">{err.field ?? "—"}</td>
+                        <td className="py-1.5 pr-3 whitespace-nowrap">{err.field ?? "—"}</td>
                         <td className="py-1.5">{err.message}</td>
                       </tr>
                     ))}
