@@ -22,8 +22,17 @@ const TRANSIT_TIMES = {
   EXPRESS: { days: 6, source: "company-profile", label: "특송" },
 };
 
-const TRANSPORT_MODES = Object.keys(TRANSIT_TIMES);
+const TRANSPORT_MODES = Object.freeze(Object.keys(TRANSIT_TIMES));
+
+/** 진짜 운송모드 코드인지. 사용자 입력으로 TRANSIT_TIMES[...] 를 찾기 전에 쓴다. */
+const isTransportMode = (code) => TRANSPORT_MODES.includes(code);
+
+// 기본 내보내기는 운송모드 표 그 자체다(calculateDelayRisk 등이 그대로 받는다). 이름 붙은 내보내기를
+// 같은 객체에 그냥 덧붙이면 Object.keys/entries 에 "TRANSIT_TIMES"·"TRANSPORT_MODES"가 운송모드처럼
+// 섞인다(엑셀 업로드에서 "TRANSIT_TIMES"가 운송모드로 통과해 500 이 났다). 열거되지 않게 붙이고 얼린다.
+for (const [name, value] of Object.entries({ TRANSIT_TIMES, TRANSPORT_MODES, isTransportMode })) {
+  Object.defineProperty(TRANSIT_TIMES, name, { value, enumerable: false });
+}
+Object.freeze(TRANSIT_TIMES);
 
 module.exports = TRANSIT_TIMES;
-module.exports.TRANSIT_TIMES = TRANSIT_TIMES;
-module.exports.TRANSPORT_MODES = TRANSPORT_MODES;
