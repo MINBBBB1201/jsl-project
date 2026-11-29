@@ -7,6 +7,7 @@ import { useContent } from "@/config/use-content"
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { IndustrialJourney } from "./industrial-journey"
 import "./multimodal-journey.css"
+import { seaFrameBlob } from "../multimodal/sea-frame-cache.mjs"
 
 type Guest = HTMLElement & {
   ucRender?: () => void
@@ -42,7 +43,8 @@ function prefetchSeaFrames(signal: AbortSignal) {
     const pump = (): void => {
       if (signal.aborted || next >= order.length) return
       const file = frames[order[next++]].file
-      fetch(`${base}/${file}`, { signal, priority: "low" } as RequestInit).then(r => r.blob()).catch(() => {}).finally(pump)
+      // 재생기와 같은 Promise 를 쓴다(seaFrameBlob). 따로 fetch 하면 같은 파일을 두 번 받는다.
+      seaFrameBlob(`${base}/${file}`, { signal, priority: "low" } as RequestInit).catch(() => {}).finally(pump)
     }
     for (let k = 0; k < 3; k++) pump()
   }).catch(() => {})

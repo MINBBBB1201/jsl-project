@@ -1,3 +1,4 @@
+import { seaFrameBlob } from "./sea-frame-cache.mjs";
 // JSL edit 2026-11-13: field photo alt is decorative (was "실제 촬영 … 검토용 사진"). Port before regenerating.
 // JSL edit 2026-11-14: engine font uses the page's 'General Sans' (Fontshare CDN) instead of bundled WOFF2 (#36). Port before regenerating.
 // JSL edit 2026-11-14: shadow map renders only when vessel source/sun/model transform change; failure poster (vesselHold, mobile data-srcset) loads only when the marine scene cannot render. Port before regenerating.
@@ -2103,7 +2104,7 @@ function initMarineFrames(canvas,base){
    const pump=()=>{
     if(disposed||next>=order.length)return;
     const index=order[next++];
-    fetch(`${base}/${name}/${set.frames[index].file}`).then(r=>r.ok?r.blob():Promise.reject(new Error(r.status))).then(blob=>{
+    seaFrameBlob(`${base}/${name}/${set.frames[index].file}`).then(blob=>{
      if(disposed)return;set.blobs[index]=blob;status.fetched++;
      // Coarse frames stay decoded: they are the stand-ins while the reader outruns the decoder.
      if(index%COARSE===0||index===set.frames.length-1)request(set,index,true);
