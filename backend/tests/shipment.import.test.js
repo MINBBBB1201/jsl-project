@@ -162,6 +162,12 @@ describe("거부", () => {
     expect(res.body.errors[0].field).toBe("운송장번호");
   });
 
+  test.each(["constructor", "toString", "isTransportMode"])("운송모드 칸의 %s 는 거부", async (mode) => {
+    const res = await rejected([validRow({ mode })]);
+    expect(res.status).toBe(422);
+    expect(res.body.errors[0].field).toBe("운송모드");
+  });
+
   test("운송모드 칸에 설정 객체 키(TRANSIT_TIMES 등)를 써도 거부하고, 허용값 안내에 undefined 가 없다", async () => {
     const res = await rejected([validRow({ mode: "TRANSIT_TIMES" })]);
     expect(res.status).toBe(422);

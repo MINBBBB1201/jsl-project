@@ -18,14 +18,8 @@
 const ExcelJS = require("exceljs");
 
 const { resolveCity, listCityNames } = require("../config/city-coordinates");
-// transit-times.js 는 기본 내보내기 객체에 TRANSIT_TIMES·TRANSPORT_MODES 키를 덧붙인다(같은 객체라 이름으로
-// 꺼내도 마찬가지). 그대로 쓰면 "TRANSIT_TIMES"가 운송모드로 통과해 저장 단계에서 500 이 나고 허용값 안내에
-// undefined 가 섞였다. label 이 있는 진짜 운송모드만 남긴다.
-const TRANSIT_TIMES = Object.fromEntries(
-  Object.entries(require("../config/transit-times")).filter(
-    ([, info]) => info && typeof info.label === "string",
-  ),
-);
+const TRANSIT_TIMES = require("../config/transit-times");
+const { isTransportMode } = TRANSIT_TIMES;
 const { calculateEstimatedArrival } = require("./delay-risk");
 
 const SHEET_NAME = "화물";
@@ -230,7 +224,8 @@ function toShipmentInput({ rowNumber, raw, errors: readErrors }, now = new Date(
   }
 
   const modeLabel = clean(raw.mode);
-  const mode = MODE_BY_LABEL[modeLabel] || (Object.hasOwn(TRANSIT_TIMES, modeLabel) ? modeLabel : null);
+  // hasOwn: MODE_BY_LABEL["constructor"] 처럼 프로토타입 속성이 운송모드로 잡히지 않게 한다
+  const mode = (Object.hasOwn(MODE_BY_LABEL, modeLabel) ? MODE_BY_LABEL[modeLabel] : null) || (isTransportMode(modeLabel) ? modeLabel : null);
   if (!modeLabel) fail("운송모드", "필수 항목입니다.");
   else if (!mode) fail("운송모드", `알 수 없는 값입니다. (${allowedModes().join(", ")})`);
 
