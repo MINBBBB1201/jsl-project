@@ -1,5 +1,7 @@
 "use client"
 
+import { useAuth } from "@/contexts/auth-context"
+import { ShipmentImportDialog } from "./shipment-import-dialog"
 import * as React from "react"
 import {
   ArrowDown,
@@ -192,6 +194,9 @@ export function ShipmentTable() {
   /** 상세 Drawer 로 열어 둔 운송장번호. null 이면 닫힌 상태이고 조회도 하지 않는다. */
   const [selected, setSelected] = React.useState<string | null>(null)
   const { data, isLoading, error, reload } = useShipmentList(params)
+  // 엑셀 업로드는 admin·operations 만(서버도 같은 역할로 막는다). 영업 계정에는 버튼을 숨긴다.
+  const { user } = useAuth()
+  const canImport = user?.role === "admin" || user?.role === "operations"
 
   const pagination = data?.pagination
   const rows = data?.data ?? []
@@ -238,7 +243,8 @@ export function ShipmentTable() {
             ? `전체 ${pagination.total.toLocaleString("ko-KR")}건 · ${SORT_LABELS[params.sortBy]} ${params.sortOrder === "asc" ? "오름차순" : "내림차순"}`
             : "전체 화물 조회 · 필터와 정렬은 서버에서 처리합니다"}
         </CardDescription>
-        <CardAction>
+        <CardAction className="flex items-center gap-1">
+          {canImport && <ShipmentImportDialog onImported={reload} />}
           <Button
             variant="ghost"
             size="sm"
