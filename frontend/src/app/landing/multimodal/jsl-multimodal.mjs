@@ -845,6 +845,23 @@ function addMarineSelectedFittings(THREE,group,mats,box,rod,railPath){
  railPath([[-64.1,-7.95],[-45.5,-7.95]],17.60);
  railPath([[-64.1,7.95],[-45.5,7.95]],17.60);
  railPath([[-64.1,-7.95],[-64.1,7.95]],17.60);
+ // 위에서 내려다볼 때 가장 눈에 띄는 지붕 앞쪽 태양광 패널 두 판(사진 선박과 같은 자리): 밝은 틀 위에 짙은 셀 6×4.
+ for(const z of [-3.9,3.9]){
+  box(mats.pale,-48.6,17.66,z,4.3,.1,5.2);
+  for(let i=0;i<6;i++)for(let j=0;j<4;j++)box(mats.glass,-50.45+i*.74,17.74,z-1.86+j*1.24,.66,.06,1.14);
+  for(const dz of [-2.55,2.55])rod(mats.rail,[-50.7,17.72,z+dz],[-46.5,17.72,z+dz],.03);
+ }
+ // 위에서 층이 갈려 보이도록 지붕 가장자리 흰 테두리(난간 받침).
+ for(const z of [-8.45,8.45])box(mats.white,-54.8,17.78,z,20.1,.38,.22);
+ for(const x of [-64.75,-44.85])box(mats.white,x,17.78,0,.22,.38,16.9);
+ // 선교 뒤쪽 계단식 데크 두 층과 가장자리(사진 선박처럼 층층이 보인다).
+ for(const [x,y,w,d] of [[-66.4,10.25,2.6,15.2],[-65.6,13.4,2.0,13.6]]){
+  box(mats.deck,x,y,0,w,.16,d);
+  box(mats.white,x-w/2+.1,y+.24,0,.2,.34,d);
+  for(const z of [-d/2+.1,d/2-.1])box(mats.white,x,y+.24,z,w,.34,.2);
+ }
+ // 지붕 작은 장비 함과 환기구.
+ for(const [x,z] of [[-62.9,-6.2],[-62.9,6.2],[-46.3,-6.6],[-46.3,6.6]]){box(mats.pale,x,17.9,z,1.3,.55,1.0);box(mats.dark,x,18.2,z,1.0,.06,.7);}
  // Mast stays at the same height; braces attach to the existing radar mast.
  for(const z of [-2.8,2.8])rod(mats.rail,[-54,17.62,z],[-51.7,21.15,0],.035);
  for(const side of [-1,1]){
@@ -976,7 +993,9 @@ function initMarinePhotoVessel(THREE, model, url) {
  // The close-up (~52%) needs native detail. A cargo-aligned match-cut changes the
  // complete source once while pulling back: no double-exposed bridge or stacks.
  // The same threshold applies in both scroll directions.
- const HANDOFF_PROGRESS = .575;
+ // 2026-12-02: 사진 선박으로 넘기지 않는다. 사진과 모델의 선체 크기가 달라 바뀌는 순간이 보였고(겹쳐 섞으면 두 척이 겹쳐 보임),
+ // 대신 모델 선박의 지붕 디테일을 올렸다. 해상 프레임도 모델로만 만든다.
+ const HANDOFF_PROGRESS = Infinity;
  let ready = false, shown = -1;
  function update(progress) {
   const t = ready && progress >= HANDOFF_PROGRESS ? 1 : 0;
@@ -1570,7 +1589,8 @@ function initMarineModel(THREE, scene, roofImage) {
   box(mats.white, -54, 7.22, 0, 22, 6, 17.4);
   box(mats.white, -55.6, 12.2, 0, 17.7, 4.3, 15.5);
   box(mats.white, -54.8, 15.86, 0, 18.5, 2.85, 15.9);
-  box(mats.pale, -54.8, 17.4, 0, 20.1, .35, 17.1);
+  // 지붕 바닥은 갑판색: 흰 벽과 구분돼 위에서 층이 보인다(사진 선박과 같은 배색).
+  box(mats.deck, -54.8, 17.4, 0, 20.1, .35, 17.1);
   // Narrow recessed rows of cabin windows stay beneath the bridge glazing.
   for (const side of [-1, 1]) for (const y of [7.2, 9.6, 12.2]) for (let i = 0; i < 7; i++) {
     box(mats.glass, -61.2 + i * 2.05, y, side * (y > 10 ? 7.77 : 8.72), .83, .7, .055);
