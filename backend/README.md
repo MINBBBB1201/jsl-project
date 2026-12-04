@@ -53,7 +53,7 @@ This project implements a complete Cargo Shipment Tracker backend using Node.js,
 수 있으며, 그때 이 v1 이 성능 비교 기준선이 됩니다.
 
 ```
-사진 업로드 → 리사이즈(최대 1024px, JPEG q70) → qwen/qwen3.6-27b 호출
+사진 업로드 → 리사이즈(최대 1024px, JPEG q70) → qwen/qwen3.8-27b 호출
   → <think> 블록 제거 후 JSON 파싱 → MongoDB 저장 → 결과 반환
 ```
 
@@ -78,8 +78,9 @@ UI 와 문서에서 이 점을 명시하고 있습니다.
 
 ### 모델 선택과 제약
 
-- **모델**: `qwen/qwen3.6-27b` (Groq). Llama 4 Scout/Maverick 은 Groq 가 2026년에
-  서비스를 종료해 사용할 수 없습니다(`model_not_found`).
+- **모델**: `qwen/qwen3.8-27b` (Groq). Llama 4 Scout/Maverick 은 Groq 가 2026년에
+  서비스를 종료해 사용할 수 없습니다(`model_not_found`). 이전 기본값 `qwen/qwen3.6-27b` 도
+  2026-12 에 내려가 404 를 냅니다. Render 환경변수 `GROQ_VISION_MODEL` 에 예전 이름이 있으면 지워 주세요.
 - **thinking 모델**: `<think>` 블록에 토큰을 씁니다. `max_tokens` 3,000 으로 두고,
   길이 초과로 잘리면 4,500 으로 올려 1회 재시도합니다. temperature 0 이라 같은
   조건으로 재시도하면 같은 결과가 나오므로 상한을 바꿔서 재시도합니다.
